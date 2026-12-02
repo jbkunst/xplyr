@@ -26,3 +26,42 @@ By default only a few notable changes are shown. To see everything detected:
 ```r
 options(xplyr.max_changes = Inf)
 ```
+
+## Two examples to try
+
+### Which species survive the filter?
+
+Keep flowers with petals at least 5 cm long, then convert the retained lengths
+to millimeters. Assigning the result lets you read the feedback on its own.
+
+```r
+long_petals <- iris |>
+  filter(Petal.Length >= 5) |>
+  mutate(Petal.Length = Petal.Length * 10)
+```
+
+The filter keeps 46 of 150 flowers. All 50 setosa observations drop out, and
+only 2 of 50 versicolor observations survive. The second step preserves those
+46 rows and changes the measurement in every one:
+
+```text
+• "Petal.Length" changed in 46 of 46 rows (median 5.6 -> 56).
+```
+
+### How many cars hit the cap?
+
+```r
+capped <- mtcars |>
+  mutate(hp = pmin(hp, 200))
+```
+
+```text
+• "hp" changed in 7 of 32 rows.
+```
+
+The median horsepower stays the same. Counting changes row by row reveals
+exactly how many observations the cap affected.
+
+For ordinary numeric, character and logical vectors, `mutate()` reports this
+count when its type, missingness and distinct-value messages would otherwise
+leave an edit unexplained. Numeric medians use finite values.

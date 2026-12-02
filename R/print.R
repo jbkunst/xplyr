@@ -56,6 +56,7 @@ print_changes <- function(changes) {
   if (length(changes) == 0) return(invisible())
 
   cli::cli_text("Notable changes:")
-  cli::cli_ul(vapply(changes, function(x) x$text, character(1)))
+  cli::cli_ul()
+  for (change in changes) cli::cli_li("{change$text}")
   invisible()
 }

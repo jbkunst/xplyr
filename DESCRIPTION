@@ -13,3 +13,5 @@ Depends:
 Imports:
     cli,
     dplyr
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2

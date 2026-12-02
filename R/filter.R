@@ -75,6 +75,9 @@ compare_filter <- function(before, after) {
 #' @param ... Arguments passed to [dplyr::filter()].
 #'
 #' @return The same result as [dplyr::filter()].
+#' @examples
+#' # The petal-length threshold also changes the mix of species.
+#' long_petals <- filter(iris, Petal.Length >= 5)
 #' @export
 filter <- function(.data, ...) {
   if (!is.data.frame(.data)) return(dplyr::filter(.data, ...))

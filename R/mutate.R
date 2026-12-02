@@ -42,6 +42,7 @@ compare_mutate <- function(before, after) {
   }
 
   for (name in modified) {
+    previous_count <- length(changes)
     old <- profile_variable(before[[name]])
     new <- profile_variable(after[[name]])
 
@@ -79,6 +80,28 @@ compare_mutate <- function(before, after) {
         65
       )
     }
+
+    # Use a row count when the existing summaries don't explain an edit.
+    x <- before[[name]]
+    y <- after[[name]]
+    if (length(changes) == previous_count && is.vector(x) && is.vector(y) &&
+        old$type %in% c("integer", "double", "logical", "character")) {
+      n_changed <- sum(x != y, na.rm = TRUE) + sum(xor(is.na(x), is.na(y)))
+      if (n_changed == 0) next
+
+      detail <- ""
+      if (!is.null(old$numeric) && !is.null(new$numeric)) {
+        from <- format_value(old$numeric[["median"]])
+        to <- format_value(new$numeric[["median"]])
+        if (from != to) detail <- paste0(" (median ", from, " -> ", to, ")")
+      }
+
+      changes[[length(changes) + 1]] <- new_change(
+        paste0('"', name, '" changed in ', format_n(n_changed), " of ",
+               format_n(nrow(after)), " rows", detail, "."),
+        50
+      )
+    }
   }
 
   changes
@@ -87,11 +110,17 @@ compare_mutate <- function(before, after) {
 #' Mutate columns and show notable consequences
 #'
 #' A lightweight wrapper around [dplyr::mutate()] used by the xplyr experiment.
+#' When a plain numeric, logical or character column changes without triggering
+#' a more specific message, the feedback counts the rows with changed values.
+#' For numeric columns it also shows a shift in the median of finite values.
 #'
 #' @param .data A data frame.
 #' @param ... Arguments passed to [dplyr::mutate()].
 #'
 #' @return The same result as [dplyr::mutate()].
+#' @examples
+#' # See how many observations change when horsepower is capped.
+#' capped <- mutate(mtcars, hp = pmin(hp, 200))
 #' @export
 mutate <- function(.data, ...) {
   if (!is.data.frame(.data)) return(dplyr::mutate(.data, ...))
